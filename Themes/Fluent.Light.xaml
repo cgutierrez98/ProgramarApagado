@@ -3,12 +3,18 @@
 
   <!-- Fluent light palette: cool neutral surfaces with indigo-blue accents. -->
   <Color x:Key="PrimaryColor">#FF2854C5</Color>
+  <Color x:Key="PrimarySubtleColor">#1A2854C5</Color>
   <Color x:Key="SurfaceColor">#FFF3F6FB</Color>
   <Color x:Key="SubtleSurfaceColor">#FFFFFFFF</Color>
+  <Color x:Key="SegmentTrackColor">#FFE4EBF7</Color>
   <Color x:Key="BorderColor">#FFD8E1EF</Color>
   <Color x:Key="TextPrimaryColor">#FF17233B</Color>
   <Color x:Key="TextSecondaryColor">#FF52627A</Color>
   <Color x:Key="AccentColor">#FF2854C5</Color>
+  <Color x:Key="DangerColor">#FFDC2626</Color>
+  <Color x:Key="DangerSubtleColor">#1ADC2626</Color>
+  <Color x:Key="WarningColor">#FFD97706</Color>
+  <Color x:Key="WarningSubtleColor">#1AD97706</Color>
   <Color x:Key="HeaderStartColor">#FF233F91</Color>
   <Color x:Key="HeaderEndColor">#FF2854C5</Color>
   <Color x:Key="HeaderForegroundColor">#FFFFFFFF</Color>
@@ -17,13 +23,19 @@
   <Color x:Key="HeaderControlBorderColor">#66FFFFFF</Color>
   <Color x:Key="HeaderControlHoverColor">#44FFFFFF</Color>
 
-  <SolidColorBrush x:Key="PrimaryBrush"     Color="{StaticResource PrimaryColor}" />
-  <SolidColorBrush x:Key="SurfaceBrush"     Color="{StaticResource SurfaceColor}" />
+  <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+  <SolidColorBrush x:Key="PrimarySubtleBrush" Color="{StaticResource PrimarySubtleColor}" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
   <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="{StaticResource SubtleSurfaceColor}" />
+  <SolidColorBrush x:Key="SegmentTrackBrush" Color="{StaticResource SegmentTrackColor}" />
   <SolidColorBrush x:Key="BorderBrushColor" Color="{StaticResource BorderColor}" />
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
-  <SolidColorBrush x:Key="AccentBrush"      Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+  <SolidColorBrush x:Key="DangerSubtleBrush" Color="{StaticResource DangerSubtleColor}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+  <SolidColorBrush x:Key="WarningSubtleBrush" Color="{StaticResource WarningSubtleColor}" />
   <SolidColorBrush x:Key="HeaderForegroundBrush" Color="{StaticResource HeaderForegroundColor}" />
   <SolidColorBrush x:Key="HeaderSecondaryBrush" Color="{StaticResource HeaderSecondaryColor}" />
   <SolidColorBrush x:Key="HeaderControlBrush" Color="{StaticResource HeaderControlColor}" />

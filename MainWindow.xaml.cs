@@ -1,10 +1,12 @@
-using System.Windows;
-using System.Diagnostics;
+using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Windows;
 using System.Windows.Media;
 using Forms = System.Windows.Forms;
+using ProgramarApagado.Helpers;
 using ProgramarApagado.ViewModels;
 
 namespace ProgramarApagado
@@ -12,53 +14,64 @@ namespace ProgramarApagado
     public partial class MainWindow : Window
     {
         readonly Forms.NotifyIcon _notifyIcon;
+        readonly Forms.ToolStripMenuItem _pauseMenuItem;
+        readonly Forms.ToolStripMenuItem _add5MenuItem;
+        readonly Forms.ToolStripMenuItem _add15MenuItem;
         readonly Forms.ToolStripMenuItem _cancelMenuItem;
+        Icon? _customTrayIcon;
         bool _allowClose;
-        bool _countdownWarningShown;
         MainViewModel? _viewModel;
 
         public MainWindow()
         {
             InitializeComponent();
-            _cancelMenuItem = new Forms.ToolStripMenuItem("Cancelar apagado", null, (_, _) => CancelFromTray());
+
+            _pauseMenuItem = new Forms.ToolStripMenuItem("Pausar", null, (_, _) => TogglePauseFromTray());
+            _add5MenuItem = new Forms.ToolStripMenuItem("Posponer +5 min", null, (_, _) => AddMinutesFromTray(5));
+            _add15MenuItem = new Forms.ToolStripMenuItem("Posponer +15 min", null, (_, _) => AddMinutesFromTray(15));
+            _cancelMenuItem = new Forms.ToolStripMenuItem("Cancelar", null, (_, _) => CancelFromTray());
             _notifyIcon = CreateNotifyIcon();
 
+            SourceInitialized += MainWindow_SourceInitialized;
             DataContextChanged += MainWindow_DataContextChanged;
             StateChanged += MainWindow_StateChanged;
             Closing += MainWindow_Closing;
             Closed += MainWindow_Closed;
 
+            if (System.Windows.Application.Current is App app)
+            {
+                app.ThemeChanged += App_ThemeChanged;
+            }
+
             AttachViewModel(DataContext as MainViewModel);
-            RestorePersistedSelection();
-            SyncThemeIcon();
+            RestorePersistedSettings();
+            SyncThemeButton();
         }
 
-        private void Preset15_Click(object sender, RoutedEventArgs e)
+        public void RestoreFromExternalActivation()
         {
-            if (DataContext is ViewModels.MainViewModel vm) vm.SetTotalMinutes(15);
+            RestoreFromTray();
         }
 
-        private void Preset30_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is ViewModels.MainViewModel vm) vm.SetTotalMinutes(30);
-        }
-
-        private void Preset60_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is ViewModels.MainViewModel vm) vm.SetTotalMinutes(60);
-        }
-
-        private void Preset120_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is ViewModels.MainViewModel vm) vm.SetTotalMinutes(120);
-        }
-
-        private void ThemeToggle_Click(object sender, RoutedEventArgs e)
+        void MainWindow_SourceInitialized(object? sender, EventArgs e)
         {
             if (System.Windows.Application.Current is App app)
             {
-                app.ToggleTheme();
-                SyncThemeIcon();
+                WindowThemeHelper.ApplyTitleBarTheme(this, app.IsDarkTheme);
+            }
+        }
+
+        void App_ThemeChanged(object? sender, EventArgs e)
+        {
+            SyncThemeButton();
+        }
+
+        void ThemeToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (System.Windows.Application.Current is App app)
+            {
+                app.CycleThemeMode();
+                SyncThemeButton();
             }
         }
 
@@ -66,7 +79,7 @@ namespace ProgramarApagado
         {
             if (e.OldValue is MainViewModel oldViewModel)
             {
-                oldViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+                DetachViewModel(oldViewModel);
             }
 
             AttachViewModel(e.NewValue as MainViewModel);
@@ -75,95 +88,82 @@ namespace ProgramarApagado
         void AttachViewModel(MainViewModel? viewModel)
         {
             _viewModel = viewModel;
-            if (_viewModel is null)
-            {
-                return;
-            }
+            if (_viewModel is null) return;
 
             _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+            _viewModel.SettingsChanged += ViewModel_SettingsChanged;
+            _viewModel.Warning60SecondsReached += ViewModel_Warning60SecondsReached;
+
             UpdateTrayMenuState();
             UpdateNotifyIconText();
         }
 
+        void DetachViewModel(MainViewModel viewModel)
+        {
+            viewModel.PropertyChanged -= ViewModel_PropertyChanged;
+            viewModel.SettingsChanged -= ViewModel_SettingsChanged;
+            viewModel.Warning60SecondsReached -= ViewModel_Warning60SecondsReached;
+        }
+
+        void ViewModel_SettingsChanged(object? sender, EventArgs e)
+        {
+            PersistSettings();
+        }
+
+        void ViewModel_Warning60SecondsReached(object? sender, string message)
+        {
+            try
+            {
+                _notifyIcon.ShowBalloonTip(
+                    5000,
+                    "Programar Apagado",
+                    message,
+                    Forms.ToolTipIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"ShowBalloonTip error: {ex}");
+            }
+        }
+
         void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (_viewModel is null)
-            {
-                return;
-            }
+            if (_viewModel is null) return;
 
             switch (e.PropertyName)
             {
-                case nameof(MainViewModel.SelectedHours):
-                case nameof(MainViewModel.SelectedMinutes):
-                case nameof(MainViewModel.SelectedSeconds):
-                    PersistSelection();
-                    break;
-                case nameof(MainViewModel.RemainingSeconds):
-                    HandleCountdownNotification();
-                    UpdateNotifyIconText();
-                    break;
+                case nameof(MainViewModel.RemainingTime):
                 case nameof(MainViewModel.IsRunning):
-                    if (!_viewModel.IsRunning)
-                    {
-                        _countdownWarningShown = false;
-                    }
-
+                case nameof(MainViewModel.IsPaused):
+                case nameof(MainViewModel.SelectedPowerAction):
                     UpdateTrayMenuState();
                     UpdateNotifyIconText();
                     break;
-                case nameof(MainViewModel.Status):
-                    UpdateNotifyIconText();
-                    break;
             }
         }
 
-        void HandleCountdownNotification()
+        void RestorePersistedSettings()
         {
-            if (_viewModel is null)
-            {
-                return;
-            }
-
-            if (_viewModel.IsRunning && _viewModel.RemainingSeconds == 60 && !_countdownWarningShown)
-            {
-                _countdownWarningShown = true;
-                _notifyIcon.Text = "Apagado en 1 minuto";
-            }
-
-            if (_viewModel.RemainingSeconds == 0)
-            {
-                _countdownWarningShown = false;
-            }
+            if (System.Windows.Application.Current is not App app || _viewModel is null) return;
+            _viewModel.LoadFromSettings(app.Settings);
         }
 
-        void RestorePersistedSelection()
+        void PersistSettings()
         {
-            if (System.Windows.Application.Current is not App app || _viewModel is null)
-            {
-                return;
-            }
-
-            _viewModel.SelectedHours = app.Settings.SelectedHours;
-            _viewModel.SelectedMinutes = app.Settings.SelectedMinutes;
-            _viewModel.SelectedSeconds = app.Settings.SelectedSeconds;
-        }
-
-        void PersistSelection()
-        {
-            if (System.Windows.Application.Current is not App app || _viewModel is null)
-            {
-                return;
-            }
-
-            app.UpdateDurationSelection(_viewModel.SelectedHours, _viewModel.SelectedMinutes, _viewModel.SelectedSeconds);
+            if (System.Windows.Application.Current is not App app || _viewModel is null) return;
+            app.UpdateSettings(_viewModel.WriteToSettings);
         }
 
         Forms.NotifyIcon CreateNotifyIcon()
         {
             var contextMenu = new Forms.ContextMenuStrip();
             contextMenu.Items.Add("Abrir", null, (_, _) => RestoreFromTray());
+            contextMenu.Items.Add(new Forms.ToolStripSeparator());
+            contextMenu.Items.Add(_pauseMenuItem);
+            contextMenu.Items.Add(_add5MenuItem);
+            contextMenu.Items.Add(_add15MenuItem);
             contextMenu.Items.Add(_cancelMenuItem);
+            contextMenu.Items.Add(new Forms.ToolStripSeparator());
             contextMenu.Items.Add("Salir", null, (_, _) => ExitApplication());
             contextMenu.Opening += (_, _) => UpdateTrayMenuState();
 
@@ -183,40 +183,48 @@ namespace ProgramarApagado
             try
             {
                 var iconPath = Path.Combine(AppContext.BaseDirectory, "assets", "appicon.ico");
-                return File.Exists(iconPath) ? new Icon(iconPath) : SystemIcons.Application;
+                if (File.Exists(iconPath))
+                {
+                    _customTrayIcon = new Icon(iconPath);
+                    return _customTrayIcon;
+                }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"LoadNotifyIcon error: {ex}");
-                return SystemIcons.Application;
             }
+
+            return SystemIcons.Application;
         }
 
         void UpdateTrayMenuState()
         {
-            _cancelMenuItem.Enabled = _viewModel?.IsRunning == true;
+            bool running = _viewModel?.IsRunning == true;
+            _pauseMenuItem.Enabled = running;
+            _pauseMenuItem.Text = _viewModel?.IsPaused == true ? "Reanudar" : "Pausar";
+            _add5MenuItem.Enabled = running;
+            _add15MenuItem.Enabled = running;
+            _cancelMenuItem.Enabled = running;
         }
 
         void UpdateNotifyIconText()
         {
-            if (_viewModel is null)
+            if (_viewModel is null || !_viewModel.IsRunning)
             {
                 _notifyIcon.Text = "Programar Apagado";
                 return;
             }
 
-            var text = _viewModel.IsRunning
-                ? $"Apagado en {_viewModel.RemainingTime}"
-                : "Programar Apagado";
+            var prefix = _viewModel.IsPaused
+                ? "En pausa"
+                : _viewModel.SelectedPowerActionOption.Label;
+            var text = $"{prefix}: {_viewModel.RemainingTime}";
             _notifyIcon.Text = text.Length > 63 ? text[..63] : text;
         }
 
         void MainWindow_StateChanged(object? sender, EventArgs e)
         {
-            if (WindowState != WindowState.Minimized)
-            {
-                return;
-            }
+            if (WindowState != WindowState.Minimized) return;
 
             Hide();
             UpdateNotifyIconText();
@@ -224,7 +232,7 @@ namespace ProgramarApagado
 
         void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
-            PersistSelection();
+            PersistSettings();
 
             if (!_allowClose && _viewModel?.IsRunning == true)
             {
@@ -236,8 +244,19 @@ namespace ProgramarApagado
 
         void MainWindow_Closed(object? sender, EventArgs e)
         {
+            if (System.Windows.Application.Current is App app)
+            {
+                app.ThemeChanged -= App_ThemeChanged;
+            }
+
+            if (_viewModel is not null)
+            {
+                DetachViewModel(_viewModel);
+            }
+
             _notifyIcon.Visible = false;
             _notifyIcon.Dispose();
+            _customTrayIcon?.Dispose();
         }
 
         void RestoreFromTray()
@@ -245,6 +264,22 @@ namespace ProgramarApagado
             Show();
             WindowState = WindowState.Normal;
             Activate();
+        }
+
+        void TogglePauseFromTray()
+        {
+            if (_viewModel?.PauseResumeCommand.CanExecute(null) == true)
+            {
+                _viewModel.PauseResumeCommand.Execute(null);
+            }
+        }
+
+        void AddMinutesFromTray(int minutes)
+        {
+            if (_viewModel?.AddMinutesCommand.CanExecute(minutes) == true)
+            {
+                _viewModel.AddMinutesCommand.Execute(minutes);
+            }
         }
 
         void CancelFromTray()
@@ -261,21 +296,40 @@ namespace ProgramarApagado
             Close();
         }
 
-        void SyncThemeIcon()
+        void SyncThemeButton()
         {
             try
             {
-                if (ThemeIcon is null || System.Windows.Application.Current is not App app)
+                if (ThemeIcon is null || ThemeToggleButton is null || System.Windows.Application.Current is not App app)
                 {
                     return;
                 }
 
-                var resourceKey = app.IsDarkTheme ? "SunIcon" : "MoonIcon";
+                string resourceKey;
+                string tooltip;
+
+                switch (app.CurrentThemeMode)
+                {
+                    case App.LightTheme:
+                        resourceKey = "SunIcon";
+                        tooltip = "Tema: Claro (clic para cambiar)";
+                        break;
+                    case App.DarkTheme:
+                        resourceKey = "MoonIcon";
+                        tooltip = "Tema: Oscuro (clic para cambiar)";
+                        break;
+                    default:
+                        resourceKey = "AutoThemeIcon";
+                        tooltip = "Tema: Automático según Windows (clic para cambiar)";
+                        break;
+                }
+
                 ThemeIcon.Source = TryFindResource(resourceKey) as ImageSource;
+                ThemeToggleButton.ToolTip = tooltip;
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"SyncThemeIcon error: {ex}");
+                Debug.WriteLine($"SyncThemeButton error: {ex}");
             }
         }
     }

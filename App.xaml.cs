@@ -1,53 +1,117 @@
-using System.Windows;
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
+using System.Windows;
+using Microsoft.Win32;
+using ProgramarApagado.Helpers;
 using ProgramarApagado.Models;
 
 namespace ProgramarApagado
 {
     public partial class App : System.Windows.Application
     {
-        const string LightTheme = "Light";
-        const string DarkTheme = "Dark";
+        public const string AutoTheme = "Auto";
+        public const string LightTheme = "Light";
+        public const string DarkTheme = "Dark";
+
+        const string SingleInstanceMutexName = "ProgramarApagado_SingleInstance_Mutex";
+        const string ActivateEventName = "ProgramarApagado_Activate_Event";
 
         static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
+        Mutex? _instanceMutex;
+        EventWaitHandle? _activateEvent;
+        CancellationTokenSource? _listenerCts;
+
         public AppSettings Settings { get; private set; } = new();
 
-        public bool IsDarkTheme => string.Equals(Settings.Theme, DarkTheme, StringComparison.OrdinalIgnoreCase);
+        public string CurrentThemeMode => NormalizeThemeMode(Settings.Theme);
+
+        public bool IsDarkTheme => CurrentThemeMode switch
+        {
+            DarkTheme => true,
+            LightTheme => false,
+            _ => WindowThemeHelper.IsSystemDarkTheme()
+        };
+
+        public event EventHandler? ThemeChanged;
 
         protected override void OnStartup(StartupEventArgs e)
         {
+            _instanceMutex = new Mutex(true, SingleInstanceMutexName, out bool createdNew);
+            if (!createdNew)
+            {
+                SignalExistingInstance();
+                Shutdown();
+                return;
+            }
+
             base.OnStartup(e);
+
             Settings = LoadSettings();
             ApplyTheme(Settings.Theme);
+            SystemEvents.UserPreferenceChanged += SystemEvents_UserPreferenceChanged;
+
+            StartActivationListener();
 
             var mainWindow = new MainWindow();
             MainWindow = mainWindow;
             mainWindow.Show();
         }
 
-        public void ToggleTheme()
+        protected override void OnExit(ExitEventArgs e)
         {
-            ApplyTheme(IsDarkTheme ? LightTheme : DarkTheme);
+            SystemEvents.UserPreferenceChanged -= SystemEvents_UserPreferenceChanged;
+
+            try
+            {
+                _listenerCts?.Cancel();
+                _activateEvent?.Set();
+                _activateEvent?.Dispose();
+                _listenerCts?.Dispose();
+                _instanceMutex?.ReleaseMutex();
+                _instanceMutex?.Dispose();
+            }
+            catch
+            {
+            }
+
+            base.OnExit(e);
+        }
+
+        public void CycleThemeMode()
+        {
+            var next = CurrentThemeMode switch
+            {
+                AutoTheme => LightTheme,
+                LightTheme => DarkTheme,
+                _ => AutoTheme
+            };
+
+            ApplyTheme(next);
             SaveSettings();
         }
 
-        public void UpdateDurationSelection(int hours, int minutes, int seconds)
+        public void UpdateSettings(Action<AppSettings> updater)
         {
-            Settings.SelectedHours = hours;
-            Settings.SelectedMinutes = minutes;
-            Settings.SelectedSeconds = seconds;
+            updater(Settings);
             SaveSettings();
         }
 
-        public void ApplyTheme(string? themeName)
+        public void ApplyTheme(string? themeMode)
         {
-            var normalizedTheme = string.Equals(themeName, DarkTheme, StringComparison.OrdinalIgnoreCase)
-                ? DarkTheme
-                : LightTheme;
+            var normalized = NormalizeThemeMode(themeMode);
+            Settings.Theme = normalized;
+
+            bool useDark = normalized switch
+            {
+                DarkTheme => true,
+                LightTheme => false,
+                _ => WindowThemeHelper.IsSystemDarkTheme()
+            };
+
             var md = Resources.MergedDictionaries;
             ResourceDictionary? current = null;
 
@@ -65,33 +129,110 @@ namespace ProgramarApagado
                 return;
             }
 
-            var newTheme = normalizedTheme == DarkTheme ? "Themes/Fluent.Dark.xaml" : "Themes/Fluent.Light.xaml";
+            var newTheme = useDark ? "Themes/Fluent.Dark.xaml" : "Themes/Fluent.Light.xaml";
 
             try
             {
-                var newDict = new ResourceDictionary() { Source = new Uri(newTheme, UriKind.Relative) };
+                var newDict = new ResourceDictionary { Source = new Uri(newTheme, UriKind.Relative) };
                 int idx = md.IndexOf(current);
                 md[idx] = newDict;
-                Settings.Theme = normalizedTheme;
+
+                if (MainWindow is not null)
+                {
+                    WindowThemeHelper.ApplyTitleBarTheme(MainWindow, useDark);
+                }
+
+                ThemeChanged?.Invoke(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"ToggleTheme error: {ex}");
+                Debug.WriteLine($"ApplyTheme error: {ex}");
             }
+        }
+
+        void SystemEvents_UserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            if (e.Category == UserPreferenceCategory.General && CurrentThemeMode == AutoTheme)
+            {
+                Dispatcher.Invoke(() => ApplyTheme(AutoTheme));
+            }
+        }
+
+        void StartActivationListener()
+        {
+            _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+            _listenerCts = new CancellationTokenSource();
+            var token = _listenerCts.Token;
+
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                while (!token.IsCancellationRequested)
+                {
+                    try
+                    {
+                        _activateEvent.WaitOne();
+                        if (token.IsCancellationRequested)
+                        {
+                            break;
+                        }
+
+                        Dispatcher.Invoke(() =>
+                        {
+                            if (MainWindow is MainWindow mw)
+                            {
+                                mw.RestoreFromExternalActivation();
+                            }
+                        });
+                    }
+                    catch
+                    {
+                        break;
+                    }
+                }
+            });
+        }
+
+        static void SignalExistingInstance()
+        {
+            try
+            {
+                using var existingEvent = EventWaitHandle.OpenExisting(ActivateEventName);
+                existingEvent.Set();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"SignalExistingInstance error: {ex}");
+            }
+        }
+
+        static string NormalizeThemeMode(string? themeMode)
+        {
+            if (string.Equals(themeMode, DarkTheme, StringComparison.OrdinalIgnoreCase))
+            {
+                return DarkTheme;
+            }
+
+            if (string.Equals(themeMode, LightTheme, StringComparison.OrdinalIgnoreCase))
+            {
+                return LightTheme;
+            }
+
+            return AutoTheme;
         }
 
         void SaveSettings()
         {
             try
             {
-                var directory = Path.GetDirectoryName(GetSettingsPath());
+                var settingsPath = GetSettingsPath();
+                var directory = Path.GetDirectoryName(settingsPath);
                 if (!string.IsNullOrWhiteSpace(directory))
                 {
                     Directory.CreateDirectory(directory);
                 }
 
                 var json = JsonSerializer.Serialize(Settings, JsonOptions);
-                File.WriteAllText(GetSettingsPath(), json);
+                File.WriteAllText(settingsPath, json);
             }
             catch (Exception ex)
             {
@@ -128,4 +269,3 @@ namespace ProgramarApagado
         }
     }
 }
-

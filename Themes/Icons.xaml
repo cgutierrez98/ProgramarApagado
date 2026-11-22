@@ -1,59 +1,76 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Power icon: vertical line + open circle arc (Feather/Fluent style, 24x24 viewBox) -->
+  <!-- Power icon: vertical line + open circle arc (24x24 viewBox) -->
   <DrawingImage x:Key="PowerIcon">
     <DrawingImage.Drawing>
       <DrawingGroup>
         <DrawingGroup.ClipGeometry>
           <RectangleGeometry Rect="0,0,24,24" />
         </DrawingGroup.ClipGeometry>
-        <!-- Vertical stem -->
-        <GeometryDrawing Brush="Transparent"
-          Geometry="M12,2 L12,12">
-          <GeometryDrawing.Pen><Pen Brush="{DynamicResource AccentBrush}" Thickness="2" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen>
+        <GeometryDrawing Brush="Transparent" Geometry="M12,2 L12,12">
+          <GeometryDrawing.Pen>
+            <Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="2" StartLineCap="Round" EndLineCap="Round" />
+          </GeometryDrawing.Pen>
         </GeometryDrawing>
-        <!-- Open arc 315° (gap at top) -->
-        <GeometryDrawing Brush="Transparent"
-          Geometry="M8.56,4.93 A7,7 0 1 0 15.44,4.93">
-          <GeometryDrawing.Pen><Pen Brush="{DynamicResource AccentBrush}" Thickness="2" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen>
+        <GeometryDrawing Brush="Transparent" Geometry="M8.56,4.93 A7,7 0 1 0 15.44,4.93">
+          <GeometryDrawing.Pen>
+            <Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="2" StartLineCap="Round" EndLineCap="Round" />
+          </GeometryDrawing.Pen>
         </GeometryDrawing>
       </DrawingGroup>
     </DrawingImage.Drawing>
   </DrawingImage>
 
-  <!-- Moon icon: crescent using filled shape (visible on both light and dark) -->
+  <!-- Moon icon: dark theme -->
   <DrawingImage x:Key="MoonIcon">
     <DrawingImage.Drawing>
       <DrawingGroup>
         <DrawingGroup.ClipGeometry>
           <RectangleGeometry Rect="0,0,24,24" />
         </DrawingGroup.ClipGeometry>
-        <!-- Crescent: large circle minus inner offset circle, approximated as fill path -->
         <GeometryDrawing Brush="{DynamicResource HeaderForegroundBrush}"
-          Geometry="M21,12.79 A9,9 0 1 1 11.21,3 A7,7 0 0 0 21,12.79 Z">
-        </GeometryDrawing>
+                         Geometry="M21,12.79 A9,9 0 1 1 11.21,3 A7,7 0 0 0 21,12.79 Z" />
       </DrawingGroup>
     </DrawingImage.Drawing>
   </DrawingImage>
 
-  <!-- Sun icon: circle + 8 rays, 24x24 viewBox -->
+  <!-- Sun icon: light theme -->
   <DrawingImage x:Key="SunIcon">
     <DrawingImage.Drawing>
       <DrawingGroup>
         <DrawingGroup.ClipGeometry>
           <RectangleGeometry Rect="0,0,24,24" />
         </DrawingGroup.ClipGeometry>
-        <!-- Circle -->
-        <GeometryDrawing Brush="Transparent"
-          Geometry="M12,12 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0">
-          <GeometryDrawing.Pen><Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen>
+        <GeometryDrawing Brush="Transparent" Geometry="M12,12 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0">
+          <GeometryDrawing.Pen>
+            <Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" />
+          </GeometryDrawing.Pen>
         </GeometryDrawing>
-        <!-- 8 rays -->
         <GeometryDrawing Brush="Transparent"
-          Geometry="M12,2 L12,4 M12,20 L12,22 M2,12 L4,12 M20,12 L22,12 M4.93,4.93 L6.34,6.34 M17.66,17.66 L19.07,19.07 M19.07,4.93 L17.66,6.34 M6.34,17.66 L4.93,19.07">
-          <GeometryDrawing.Pen><Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" /></GeometryDrawing.Pen>
+                         Geometry="M12,2 L12,4 M12,20 L12,22 M2,12 L4,12 M20,12 L22,12 M4.93,4.93 L6.34,6.34 M17.66,17.66 L19.07,19.07 M19.07,4.93 L17.66,6.34 M6.34,17.66 L4.93,19.07">
+          <GeometryDrawing.Pen>
+            <Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="1.8" StartLineCap="Round" EndLineCap="Round" />
+          </GeometryDrawing.Pen>
         </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
+
+  <!-- Auto/System theme icon: half-filled contrast circle -->
+  <DrawingImage x:Key="AutoThemeIcon">
+    <DrawingImage.Drawing>
+      <DrawingGroup>
+        <DrawingGroup.ClipGeometry>
+          <RectangleGeometry Rect="0,0,24,24" />
+        </DrawingGroup.ClipGeometry>
+        <GeometryDrawing Brush="Transparent" Geometry="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z">
+          <GeometryDrawing.Pen>
+            <Pen Brush="{DynamicResource HeaderForegroundBrush}" Thickness="1.8" />
+          </GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="{DynamicResource HeaderForegroundBrush}"
+                         Geometry="M12,3 A9,9 0 0 1 12,21 Z" />
       </DrawingGroup>
     </DrawingImage.Drawing>
   </DrawingImage>

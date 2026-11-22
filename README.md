@@ -1,22 +1,30 @@
 # ProgramarApagado
 
-Pequeña aplicación WPF para programar el apagado del equipo tras un tiempo introducido por el usuario.
+Aplicación WPF ligera y moderna para programar acciones de energía en Windows (apagar, reiniciar, suspender, hibernar o bloquear sesión).
 
-Cómo usar:
+## Funciones principales
 
-- Introduce horas, minutos y/o segundos.
-- Pulsa `Programar` para programar el apagado. La aplicación registra el apagado en Windows desde el primer momento y mantiene una cuenta atrás visual.
-- Pulsa `Cancelar` para abortar con `shutdown /a` o desde el icono de la bandeja.
-- Si minimizas la ventana, la aplicación sigue disponible en la bandeja del sistema.
-- A falta de 60 segundos verás una notificación de aviso en la bandeja.
+- **Acciones de energía**: Apagar equipo, Reiniciar equipo, Suspender, Hibernar y Bloquear sesión.
+- **Dos modos de programación**:
+  - **Temporizador**: selecciona horas, minutos y segundos (o usa los accesos rápidos de 15, 30, 60 y 120 min).
+  - **Hora exacta**: elige la hora y minuto concretos; si ya pasó hoy, se programa automáticamente para mañana.
+- **Cuenta atrás precisa**: basada en marca temporal (`DateTimeOffset`), con vista previa de la hora exacta estimada y progreso sincronizado en la barra de tareas de Windows.
+- **Controles en marcha**: pausa/reanuda la cuenta atrás o pospone con **+5 min** y **+15 min** desde la ventana o desde el icono de la bandeja del sistema.
+- **Opción de forzar cierre**: evita que aplicaciones abiertas con cambios sin guardar bloqueen el apagado o reinicio.
+- **Aviso previo**: notificación en la bandeja del sistema al faltar menos de 60 segundos, junto con cambio visual de urgencia (ámbar < 5 min, rojo < 1 min).
+- **Tema adaptable**: alterna entre **Automático (Windows)**, **Claro** y **Oscuro**, incluyendo la barra de título nativa de Windows.
+- **Instancia única y segundo plano**: si minimizas la app (o la cierras con una cuenta atrás activa), continúa en la bandeja; abrirla de nuevo restaura la ventana existente.
+- **Atajos de teclado**: `Enter` para programar, `Esc` para cancelar.
 
-Notas:
+## Notas técnicas
 
-- La última duración elegida y el tema actual se guardan en `%LocalAppData%\ProgramarApagado\settings.json`.
-- Si `shutdown` falla, la aplicación intenta registrar una tarea puntual con `schtasks` como respaldo.
-- Ejecuta la aplicación como administrador si quieres garantizar permiso para apagar.
-- Requiere .NET 9 SDK (o adaptar el TargetFramework en el `.csproj`).
+- La configuración (último modo, duración, acción, tema y opción de forzado) se guarda en `%LocalAppData%\ProgramarApagado\settings.json`.
+- Al llegar a cero, ejecuta la acción mediante Win32 (`ExitWindowsEx`, `SetSuspendState`, `LockWorkStation`) con respaldo en `shutdown.exe` para apagado y reinicio.
+- Requiere .NET 9 SDK (`net9.0-windows`).
 
-Publicación:
+## Compilación y publicación
 
-- `dotnet publish -c Release -r win-x64 --self-contained false`
+```powershell
+dotnet build
+dotnet publish -c Release -r win-x64 --self-contained false
+```

@@ -164,6 +164,7 @@ namespace ProgramarApagado
             contextMenu.Items.Add(_add15MenuItem);
             contextMenu.Items.Add(_cancelMenuItem);
             contextMenu.Items.Add(new Forms.ToolStripSeparator());
+            contextMenu.Items.Add("Buscar actualizaciones", null, (_, _) => CheckUpdateFromTray());
             contextMenu.Items.Add("Salir", null, (_, _) => ExitApplication());
             contextMenu.Opening += (_, _) => UpdateTrayMenuState();
 
@@ -294,6 +295,15 @@ namespace ProgramarApagado
         {
             _allowClose = true;
             Close();
+        }
+
+        void CheckUpdateFromTray()
+        {
+            RestoreFromTray();
+            if (_viewModel?.CheckUpdateCommand.CanExecute(null) == true)
+            {
+                _viewModel.CheckUpdateCommand.Execute(null);
+            }
         }
 
         void SyncThemeButton()

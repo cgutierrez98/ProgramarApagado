@@ -12,6 +12,7 @@ Aplicación WPF ligera y moderna para programar acciones de energía en Windows 
 - **Controles en marcha**: pausa/reanuda la cuenta atrás o pospone con **+5 min** y **+15 min** desde la ventana o desde el icono de la bandeja del sistema.
 - **Opción de forzar cierre**: evita que aplicaciones abiertas con cambios sin guardar bloqueen el apagado o reinicio.
 - **Aviso previo**: notificación en la bandeja del sistema al faltar menos de 60 segundos, junto con cambio visual de urgencia (ámbar < 5 min, rojo < 1 min).
+- **Actualización automática**: consulta automáticamente las releases de GitHub en segundo plano. Si detecta una nueva versión, muestra un aviso con opción de actualizar con un solo clic (descarga el zip, reemplaza los archivos y reinicia la app automáticamente).
 - **Tema adaptable**: alterna entre **Automático (Windows)**, **Claro** y **Oscuro**, incluyendo la barra de título nativa de Windows.
 - **Instancia única y segundo plano**: si minimizas la app (o la cierras con una cuenta atrás activa), continúa en la bandeja; abrirla de nuevo restaura la ventana existente.
 - **Atajos de teclado**: `Enter` para programar, `Esc` para cancelar.

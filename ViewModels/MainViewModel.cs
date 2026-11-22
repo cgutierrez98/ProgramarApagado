@@ -357,11 +357,67 @@ namespace ProgramarApagado.ViewModels
         public bool CanEditForceClose => !IsRunning && CanForceClose;
         public string PauseResumeText => IsPaused ? "Reanudar" : "Pausar";
 
+        // Update properties
+        bool _isUpdateAvailable;
+        public bool IsUpdateAvailable
+        {
+            get => _isUpdateAvailable;
+            private set
+            {
+                if (_isUpdateAvailable == value) return;
+                _isUpdateAvailable = value;
+                OnPropertyChanged();
+            }
+        }
+
+        bool _isUpdating;
+        public bool IsUpdating
+        {
+            get => _isUpdating;
+            private set
+            {
+                if (_isUpdating == value) return;
+                _isUpdating = value;
+                OnPropertyChanged();
+                UpdateNowCommand?.RaiseCanExecuteChanged();
+            }
+        }
+
+        string _updateVersionText = string.Empty;
+        public string UpdateVersionText
+        {
+            get => _updateVersionText;
+            private set
+            {
+                if (_updateVersionText == value) return;
+                _updateVersionText = value;
+                OnPropertyChanged();
+            }
+        }
+
+        double _updateDownloadProgress;
+        public double UpdateDownloadProgress
+        {
+            get => _updateDownloadProgress;
+            private set
+            {
+                if (Math.Abs(_updateDownloadProgress - value) < 0.1) return;
+                _updateDownloadProgress = value;
+                OnPropertyChanged();
+            }
+        }
+
+        UpdateInfo? _currentUpdateInfo;
+        public string CurrentAppVersion => UpdateHelper.GetCurrentVersion().ToString(3);
+
         public RelayCommand StartCommand { get; }
         public RelayCommand CancelCommand { get; }
         public RelayCommand PauseResumeCommand { get; }
         public RelayCommand<int> ApplyPresetCommand { get; }
         public RelayCommand<int> AddMinutesCommand { get; }
+        public RelayCommand CheckUpdateCommand { get; }
+        public RelayCommand UpdateNowCommand { get; }
+        public RelayCommand DismissUpdateCommand { get; }
 
         public event EventHandler? SettingsChanged;
         public event EventHandler<string>? Warning60SecondsReached;
@@ -375,11 +431,17 @@ namespace ProgramarApagado.ViewModels
             PauseResumeCommand = new RelayCommand(TogglePause, () => IsRunning);
             ApplyPresetCommand = new RelayCommand<int>(ApplyPreset, _ => !IsRunning);
             AddMinutesCommand = new RelayCommand<int>(AddMinutes, _ => IsRunning);
+            CheckUpdateCommand = new RelayCommand(async () => await CheckForUpdatesAsync(manual: true), () => !IsUpdating);
+            UpdateNowCommand = new RelayCommand(async () => await ApplyUpdateAsync(), () => IsUpdateAvailable && !IsUpdating);
+            DismissUpdateCommand = new RelayCommand(() => IsUpdateAvailable = false);
 
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _timer.Tick += Timer_Tick;
 
             UpdatePreview();
+
+            // Check for updates in background shortly after start
+            _ = CheckForUpdatesAsync(manual: false);
         }
 
         public void LoadFromSettings(AppSettings settings)
@@ -696,6 +758,60 @@ namespace ProgramarApagado.ViewModels
             PauseResumeCommand.RaiseCanExecuteChanged();
             ApplyPresetCommand.RaiseCanExecuteChanged();
             AddMinutesCommand.RaiseCanExecuteChanged();
+            CheckUpdateCommand.RaiseCanExecuteChanged();
+            UpdateNowCommand.RaiseCanExecuteChanged();
+        }
+
+        public async System.Threading.Tasks.Task CheckForUpdatesAsync(bool manual = false)
+        {
+            if (IsUpdating) return;
+
+            try
+            {
+                var update = await UpdateHelper.CheckForUpdateAsync();
+                if (update != null && update.IsUpdateAvailable)
+                {
+                    _currentUpdateInfo = update;
+                    UpdateVersionText = $"Nueva versión {update.ReleaseTag} disponible (actual: v{CurrentAppVersion})";
+                    IsUpdateAvailable = true;
+                    UpdateNowCommand.RaiseCanExecuteChanged();
+                }
+                else if (manual)
+                {
+                    Status = $"La aplicación está al día (v{CurrentAppVersion}).";
+                }
+            }
+            catch (Exception ex)
+            {
+                if (manual)
+                {
+                    Status = $"Error al buscar actualizaciones: {ex.Message}";
+                }
+            }
+        }
+
+        public async System.Threading.Tasks.Task ApplyUpdateAsync()
+        {
+            if (_currentUpdateInfo == null || string.IsNullOrWhiteSpace(_currentUpdateInfo.DownloadUrl))
+            {
+                Status = "No se encontró enlace de descarga para la actualización.";
+                return;
+            }
+
+            IsUpdating = true;
+            Status = "Descargando actualización...";
+            UpdateDownloadProgress = 0;
+
+            try
+            {
+                var progress = new Progress<double>(p => UpdateDownloadProgress = p);
+                await UpdateHelper.DownloadAndApplyUpdateAsync(_currentUpdateInfo.DownloadUrl, progress);
+            }
+            catch (Exception ex)
+            {
+                IsUpdating = false;
+                Status = $"Error al actualizar: {ex.Message}";
+            }
         }
 
         void NotifySettingsChanged()

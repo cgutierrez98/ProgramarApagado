@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Global font and basic resources -->
+  <!-- Global font and basic resources (motorsport grotesk feel via Bahnschrift + Segoe UI Variable) -->
   <Style TargetType="Window">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI" />
@@ -11,7 +11,7 @@
 
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
-    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="18" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -26,10 +26,10 @@
       <EventTrigger RoutedEvent="Border.Loaded">
         <BeginStoryboard>
           <Storyboard>
-            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.28">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.26">
               <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
             </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetProperty="(RenderTransform).(TranslateTransform.Y)" From="8" To="0" Duration="0:0:0.28">
+            <DoubleAnimation Storyboard.TargetProperty="(RenderTransform).(TranslateTransform.Y)" From="6" To="0" Duration="0:0:0.26">
               <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
             </DoubleAnimation>
           </Storyboard>
@@ -39,24 +39,27 @@
   </Style>
 
   <Style x:Key="TitleText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI Variable, Segoe UI" />
     <Setter Property="FontSize" Value="20" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="Margin" Value="0,0,0,4" />
   </Style>
 
   <Style x:Key="SubtitleText" TargetType="TextBlock">
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
   </Style>
 
+  <!-- Signature Electric Lime CTA Button (#D2FF00 with #111112 bold text) -->
   <Style x:Key="PrimaryButton" TargetType="Button">
     <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
-    <Setter Property="Foreground" Value="White" />
-    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundBrush}" />
+    <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI Variable, Segoe UI" />
+    <Setter Property="Padding" Value="16,10" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <Setter.Value>
@@ -65,7 +68,7 @@
                   Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="10"
+                  CornerRadius="8"
                   Padding="{TemplateBinding Padding}"
                   SnapsToDevicePixels="True"
                   RenderTransformOrigin="0.5,0.5">
@@ -73,7 +76,7 @@
               <ScaleTransform ScaleX="1" ScaleY="1" />
             </Border.RenderTransform>
             <Grid>
-              <Ellipse x:Name="ripple" Fill="#40FFFFFF" Opacity="0" Width="10" Height="10"
+              <Ellipse x:Name="ripple" Fill="#35111112" Opacity="0" Width="10" Height="10"
                        HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                 <Ellipse.RenderTransform>
                   <ScaleTransform ScaleX="1" ScaleY="1" />
@@ -84,49 +87,15 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
               <Trigger.EnterActions>
                 <BeginStoryboard>
                   <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.14">
+                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" To="1.015" Duration="0:0:0.12">
                       <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.14">
+                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" To="1.015" Duration="0:0:0.12">
                       <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.EnterActions>
-              <Trigger.ExitActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.14">
-                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.14">
-                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                  </Storyboard>
-                </BeginStoryboard>
-              </Trigger.ExitActions>
-            </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-              <Trigger.EnterActions>
-                <BeginStoryboard>
-                  <Storyboard>
-                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" To="0.98" Duration="0:0:0.08">
-                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" To="0.98" Duration="0:0:0.08">
-                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="ripple" Storyboard.TargetProperty="Opacity" From="0.5" To="0" Duration="0:0:0.45">
-                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="ripple" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" From="0.2" To="4" Duration="0:0:0.45">
-                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
-                    </DoubleAnimation>
-                    <DoubleAnimation Storyboard.TargetName="ripple" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" From="0.2" To="4" Duration="0:0:0.45">
-                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
                     </DoubleAnimation>
                   </Storyboard>
                 </BeginStoryboard>
@@ -144,39 +113,135 @@
                 </BeginStoryboard>
               </Trigger.ExitActions>
             </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" To="0.985" Duration="0:0:0.07">
+                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" To="0.985" Duration="0:0:0.07">
+                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseIn" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="ripple" Storyboard.TargetProperty="Opacity" From="0.35" To="0" Duration="0:0:0.4">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="ripple" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" From="0.2" To="5" Duration="0:0:0.4">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="ripple" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" From="0.2" To="5" Duration="0:0:0.4">
+                      <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <BeginStoryboard>
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.1">
+                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="border" Storyboard.TargetProperty="(RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.1">
+                      <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
     <Style.Triggers>
       <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="Opacity" Value="0.45" />
         <Setter Property="Cursor" Value="Arrow" />
       </Trigger>
     </Style.Triggers>
   </Style>
 
-  <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-    <Setter Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
+  <Style x:Key="SecondaryButton" TargetType="Button">
+    <Setter Property="Background" Value="{DynamicResource ElevatedSurfaceBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI Variable, Segoe UI" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="border"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="8"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="border" Property="Opacity" Value="0.82" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="border" Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
-  <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+  <Style x:Key="DangerButton" TargetType="Button">
     <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
     <Setter Property="Foreground" Value="White" />
+    <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI Variable, Segoe UI" />
     <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="border"
+                  Background="{TemplateBinding Background}"
+                  CornerRadius="8"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="border" Property="Opacity" Value="0.9" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="border" Property="Opacity" Value="0.78" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="border" Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
   <Style x:Key="AccentButton" TargetType="Button">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI Variable, Segoe UI" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushColor}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="10,6" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <Setter.Value>
@@ -185,13 +250,9 @@
                   Background="{TemplateBinding Background}"
                   BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="8"
+                  CornerRadius="6"
                   Padding="{TemplateBinding Padding}"
-                  SnapsToDevicePixels="True"
-                  RenderTransformOrigin="0.5,0.5">
-            <Border.RenderTransform>
-              <ScaleTransform ScaleX="1" ScaleY="1" />
-            </Border.RenderTransform>
+                  SnapsToDevicePixels="True">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
@@ -203,7 +264,7 @@
               <Setter TargetName="accentBorder" Property="Opacity" Value="0.8" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter TargetName="accentBorder" Property="Opacity" Value="0.45" />
+              <Setter TargetName="accentBorder" Property="Opacity" Value="0.4" />
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -211,30 +272,32 @@
     </Setter>
   </Style>
 
-  <!-- Segmented mode toggle (Temporizador / Hora concreta) -->
+  <!-- Segmented mode toggle (Temporizador / Hora exacta) -->
   <Style x:Key="SegmentedRadioButton" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI Variable, Segoe UI" />
+    <Setter Property="FontSize" Value="12.5" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="Padding" Value="10,7" />
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
           <Border x:Name="segBorder"
                   Background="Transparent"
-                  CornerRadius="8"
+                  CornerRadius="6"
                   Padding="{TemplateBinding Padding}"
                   SnapsToDevicePixels="True">
             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsChecked" Value="True">
-              <Setter TargetName="segBorder" Property="Background" Value="{DynamicResource SubtleSurfaceBrush}" />
-              <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+              <Setter TargetName="segBorder" Property="Background" Value="{DynamicResource PrimaryBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundBrush}" />
+              <Setter Property="FontWeight" Value="Bold" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
-              <Setter Property="Opacity" Value="0.55" />
+              <Setter Property="Opacity" Value="0.5" />
               <Setter Property="Cursor" Value="Arrow" />
             </Trigger>
           </ControlTemplate.Triggers>
@@ -243,7 +306,7 @@
     </Setter>
   </Style>
 
-  <!-- Modern Fluent CheckBox -->
+  <!-- Modern Motorsport CheckBox (Electric lime check with obsidian mark) -->
   <Style x:Key="ModernCheckBox" TargetType="CheckBox">
     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     <Setter Property="FontSize" Value="12.5" />
@@ -256,15 +319,15 @@
             <Border x:Name="CheckBoxBorder"
                     Width="18"
                     Height="18"
-                    CornerRadius="5"
+                    CornerRadius="4"
                     Background="{DynamicResource SurfaceBrush}"
                     BorderBrush="{DynamicResource BorderBrushColor}"
                     BorderThickness="1.5"
                     Margin="0,0,8,0">
               <Path x:Name="CheckMark"
                     Data="M 3 8.5 L 7 12.5 L 14 4.5"
-                    Stroke="White"
-                    StrokeThickness="2"
+                    Stroke="{DynamicResource PrimaryForegroundBrush}"
+                    StrokeThickness="2.2"
                     StrokeStartLineCap="Round"
                     StrokeEndLineCap="Round"
                     StrokeLineJoin="Round"
@@ -292,18 +355,18 @@
     </Setter>
   </Style>
 
-  <!-- Rounded progress bar (fixed HorizontalAlignment="Left", uses TemplateBinding Foreground) -->
+  <!-- Sleek Motorsport Progress Bar -->
   <Style TargetType="ProgressBar">
-    <Setter Property="Height" Value="8" />
+    <Setter Property="Height" Value="6" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ProgressBar">
           <Grid Height="{TemplateBinding Height}">
-            <Border Background="{TemplateBinding Background}" CornerRadius="4" />
+            <Border Background="{TemplateBinding Background}" CornerRadius="3" />
             <Border x:Name="PART_Indicator"
                     HorizontalAlignment="Left"
                     Background="{TemplateBinding Foreground}"
-                    CornerRadius="4"
+                    CornerRadius="3"
                     Width="0" />
           </Grid>
           <ControlTemplate.Triggers>

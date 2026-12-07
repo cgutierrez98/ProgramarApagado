@@ -1,37 +1,50 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Fluent dark palette: deep blue-gray surfaces with high-contrast indigo-blue accents. -->
-  <Color x:Key="PrimaryColor">#FF4F7DF3</Color>
-  <Color x:Key="PrimarySubtleColor">#294F7DF3</Color>
-  <Color x:Key="SurfaceColor">#FF111827</Color>
-  <Color x:Key="SubtleSurfaceColor">#FF1D293B</Color>
-  <Color x:Key="SegmentTrackColor">#FF141D2E</Color>
-  <Color x:Key="BorderColor">#FF33445E</Color>
-  <Color x:Key="TextPrimaryColor">#FFEAF0FA</Color>
-  <Color x:Key="TextSecondaryColor">#FF9FB0C8</Color>
-  <Color x:Key="AccentColor">#FF4F7DF3</Color>
-  <Color x:Key="DangerColor">#FFEF4444</Color>
-  <Color x:Key="DangerSubtleColor">#26EF4444</Color>
-  <Color x:Key="WarningColor">#FFF59E0B</Color>
-  <Color x:Key="WarningSubtleColor">#26F59E0B</Color>
-  <Color x:Key="HeaderStartColor">#FF172C61</Color>
-  <Color x:Key="HeaderEndColor">#FF2854C5</Color>
-  <Color x:Key="HeaderForegroundColor">#FFFFFFFF</Color>
-  <Color x:Key="HeaderSecondaryColor">#FFE2EAFE</Color>
-  <Color x:Key="HeaderControlColor">#26FFFFFF</Color>
-  <Color x:Key="HeaderControlBorderColor">#66FFFFFF</Color>
-  <Color x:Key="HeaderControlHoverColor">#44FFFFFF</Color>
+  <!-- landonorris.com Dark Palette: Obsidian + Deep Olive Graphite + Electric Lime (#D2FF00) -->
+  <Color x:Key="PrimaryColor">#FFD2FF00</Color>
+  <Color x:Key="PrimaryHoverColor">#FFE0FF4D</Color>
+  <Color x:Key="PrimaryForegroundColor">#FF111112</Color>
+  <Color x:Key="PrimarySubtleColor">#24D2FF00</Color>
+
+  <Color x:Key="SurfaceColor">#FF111112</Color>
+  <Color x:Key="SubtleSurfaceColor">#FF1B1E16</Color>
+  <Color x:Key="ElevatedSurfaceColor">#FF282C20</Color>
+  <Color x:Key="SegmentTrackColor">#FF12140F</Color>
+  <Color x:Key="BorderColor">#FF3A3F30</Color>
+
+  <Color x:Key="TextPrimaryColor">#FFF4F4ED</Color>
+  <Color x:Key="TextSecondaryColor">#FFB4B8A5</Color>
+  <Color x:Key="AccentColor">#FFD2FF00</Color>
+  <Color x:Key="CountdownAccentColor">#FFD2FF00</Color>
+
+  <Color x:Key="DangerColor">#FFFF3B30</Color>
+  <Color x:Key="DangerSubtleColor">#24FF3B30</Color>
+  <Color x:Key="WarningColor">#FFFFB800</Color>
+  <Color x:Key="WarningSubtleColor">#24FFB800</Color>
+
+  <Color x:Key="HeaderStartColor">#FF282C20</Color>
+  <Color x:Key="HeaderEndColor">#FF1A1D15</Color>
+  <Color x:Key="HeaderForegroundColor">#FFF4F4ED</Color>
+  <Color x:Key="HeaderSecondaryColor">#FFB4B8A5</Color>
+  <Color x:Key="HeaderControlColor">#FF1F2319</Color>
+  <Color x:Key="HeaderControlBorderColor">#FF4A503D</Color>
+  <Color x:Key="HeaderControlHoverColor">#FF333829</Color>
+  <Color x:Key="HeaderGridLineColor">#18D2FF00</Color>
 
   <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
+  <SolidColorBrush x:Key="PrimaryHoverBrush" Color="{StaticResource PrimaryHoverColor}" />
+  <SolidColorBrush x:Key="PrimaryForegroundBrush" Color="{StaticResource PrimaryForegroundColor}" />
   <SolidColorBrush x:Key="PrimarySubtleBrush" Color="{StaticResource PrimarySubtleColor}" />
   <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
   <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="{StaticResource SubtleSurfaceColor}" />
+  <SolidColorBrush x:Key="ElevatedSurfaceBrush" Color="{StaticResource ElevatedSurfaceColor}" />
   <SolidColorBrush x:Key="SegmentTrackBrush" Color="{StaticResource SegmentTrackColor}" />
   <SolidColorBrush x:Key="BorderBrushColor" Color="{StaticResource BorderColor}" />
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
   <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="CountdownAccentBrush" Color="{StaticResource CountdownAccentColor}" />
   <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
   <SolidColorBrush x:Key="DangerSubtleBrush" Color="{StaticResource DangerSubtleColor}" />
   <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
@@ -41,6 +54,8 @@
   <SolidColorBrush x:Key="HeaderControlBrush" Color="{StaticResource HeaderControlColor}" />
   <SolidColorBrush x:Key="HeaderControlBorderBrush" Color="{StaticResource HeaderControlBorderColor}" />
   <SolidColorBrush x:Key="HeaderControlHoverBrush" Color="{StaticResource HeaderControlHoverColor}" />
+  <SolidColorBrush x:Key="HeaderGridLineBrush" Color="{StaticResource HeaderGridLineColor}" />
+
   <LinearGradientBrush x:Key="HeaderBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
     <GradientStop Color="{StaticResource HeaderStartColor}" Offset="0" />
     <GradientStop Color="{StaticResource HeaderEndColor}" Offset="1" />

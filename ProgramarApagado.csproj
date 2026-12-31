@@ -7,6 +7,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <StartupObject>ProgramarApagado.Program</StartupObject>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -22,6 +23,10 @@
 
   <ItemGroup>
     <Resource Include="assets\boton-de-encendido-apagado.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 
   <!-- Removed Xceed.Wpf.Toolkit due to licensing; using built-in controls instead -->

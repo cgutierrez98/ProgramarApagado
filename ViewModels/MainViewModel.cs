@@ -408,7 +408,7 @@ namespace ProgramarApagado.ViewModels
         }
 
         UpdateInfo? _currentUpdateInfo;
-        public string CurrentAppVersion => UpdateHelper.GetCurrentVersion().ToString(3);
+        public string CurrentAppVersion => UpdateHelper.GetCurrentVersion();
 
         public RelayCommand StartCommand { get; }
         public RelayCommand CancelCommand { get; }
@@ -778,7 +778,14 @@ namespace ProgramarApagado.ViewModels
                 }
                 else if (manual)
                 {
-                    Status = $"La aplicación está al día (v{CurrentAppVersion}).";
+                    if (update != null && !update.IsInstalled)
+                    {
+                        Status = $"Las actualizaciones automáticas requieren la versión instalada (actual: v{CurrentAppVersion}).";
+                    }
+                    else
+                    {
+                        Status = $"La aplicación está al día (v{CurrentAppVersion}).";
+                    }
                 }
             }
             catch (Exception ex)
@@ -792,9 +799,9 @@ namespace ProgramarApagado.ViewModels
 
         public async System.Threading.Tasks.Task ApplyUpdateAsync()
         {
-            if (_currentUpdateInfo == null || string.IsNullOrWhiteSpace(_currentUpdateInfo.DownloadUrl))
+            if (_currentUpdateInfo?.VelopackUpdate == null)
             {
-                Status = "No se encontró enlace de descarga para la actualización.";
+                Status = "No se encontró información de descarga para la actualización.";
                 return;
             }
 
@@ -805,7 +812,7 @@ namespace ProgramarApagado.ViewModels
             try
             {
                 var progress = new Progress<double>(p => UpdateDownloadProgress = p);
-                await UpdateHelper.DownloadAndApplyUpdateAsync(_currentUpdateInfo.DownloadUrl, progress);
+                await UpdateHelper.DownloadAndApplyUpdateAsync(_currentUpdateInfo, progress);
             }
             catch (Exception ex)
             {

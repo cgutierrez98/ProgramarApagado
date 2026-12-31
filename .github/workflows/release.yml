@@ -4,18 +4,21 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
-    name: Build & Publish Release
+    name: Build Installer & Publish Release
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup .NET 9
         uses: actions/setup-dotnet@v4
@@ -27,7 +30,7 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
-          $ver = $tag.TrimStart('v')
+          $ver = $tag.TrimStart('v', 'V')
           if ($ver -match '^\d+\.\d+\.\d+') {
             "version=$ver" >> $env:GITHUB_OUTPUT
           } else {
@@ -37,23 +40,51 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore ProgramarApagado.csproj
 
-      - name: Publish (win-x64)
+      - name: Publish self-contained (win-x64)
         run: >
           dotnet publish ProgramarApagado.csproj
           -c Release
           -r win-x64
-          --self-contained false
+          --self-contained true
           -p:Version=${{ steps.version.outputs.version }}
           -o publish/win-x64
 
-      - name: Package release archive
+      - name: Install Velopack CLI (vpk)
+        run: dotnet tool install -g vpk
+
+      - name: Download previous release (for delta updates)
         shell: pwsh
         run: |
-          Compress-Archive -Path "publish/win-x64/*" -DestinationPath "ProgramarApagado-win-x64-${{ github.ref_name }}.zip" -Force
+          $ErrorActionPreference = 'Continue'
+          vpk download github `
+            --repoUrl "https://github.com/${{ github.repository }}" `
+            --token "${{ secrets.GITHUB_TOKEN }}" `
+            --outputDir Releases
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "No previous Velopack release found (expected on the first Velopack release). Continuing without delta base."
+          }
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: |
-            ProgramarApagado-win-x64-${{ github.ref_name }}.zip
+      - name: Pack Velopack installer and update packages
+        shell: pwsh
+        run: |
+          vpk pack `
+            --packId ProgramarApagado `
+            --packVersion "${{ steps.version.outputs.version }}" `
+            --packDir publish/win-x64 `
+            --mainExe ProgramarApagado.exe `
+            --packTitle "Programar Apagado" `
+            --icon assets/appicon.ico `
+            --outputDir Releases `
+            --runtime win-x64
+
+      - name: Upload installer and update assets to GitHub Release
+        shell: pwsh
+        run: |
+          vpk upload github `
+            --repoUrl "https://github.com/${{ github.repository }}" `
+            --token "${{ secrets.GITHUB_TOKEN }}" `
+            --outputDir Releases `
+            --tag "${{ github.ref_name }}" `
+            --releaseName "Programar Apagado ${{ github.ref_name }}" `
+            --publish `
+            --merge
